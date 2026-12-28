@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1d2733;background:#f3f5f8}
+header{background:#17324d;color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none}header .name{font-size:20px;font-weight:700}
+main{max-width:1400px;margin:0 auto;padding:20px 24px}
+.card{background:#fff;border:1px solid #d9e0e8;border-radius:10px;padding:18px 20px;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 12px}h2{font-size:18px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #e6ebf0}th{font-size:14px;color:#56657a}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:600;font-size:14px;white-space:nowrap}
+.CHECKS_PASSED,.APPROVED{background:#dcf3e3;color:#135c2c}
+.NEEDS_LOOK{background:#fdeec7;color:#7a4a00}
+.POSSIBLE_DUPLICATE,.REJECTED{background:#fbdcd9;color:#96201a}
+.msg{padding:12px 16px;border-radius:8px;margin-bottom:16px;font-weight:600}
+.msg.error{background:#fbdcd9;color:#96201a}.msg.success{background:#dcf3e3;color:#135c2c}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.doc{position:sticky;top:12px}.doc iframe{width:100%;height:82vh;border:0}.doc img{width:100%}
+.checks{list-style:none;margin:0;padding:0}.checks li{padding:6px 0}.bad{color:#96201a;font-weight:600}.good{color:#135c2c}
+label{display:block;font-size:14px;color:#56657a}
+input,textarea{width:100%;padding:8px;font:inherit;border:1px solid #b4c0cd;border-radius:6px;background:#fff;color:inherit}
+input[readonly]{background:#f3f5f8}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+td input{min-width:90px}td:first-child input{min-width:180px}
+button{padding:10px 18px;font:inherit;font-weight:600;border:0;border-radius:7px;background:#17324d;color:#fff;cursor:pointer}
+button.ok{background:#1b7a3d}button.no{background:#b02a22}button:disabled{background:#9aa7b5;cursor:not-allowed}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.muted{color:#56657a;font-size:14px}
+@media(max-width:900px){.split{grid-template-columns:1fr}.doc{position:static}.doc iframe{height:60vh}}

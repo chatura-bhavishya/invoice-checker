@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Invoice Checker</title>
+    <link rel="stylesheet" th:href="@{/style.css}" href="../static/style.css">
+</head>
+<body>
+<header><a class="name" th:href="@{/}" href="#">Invoice Checker</a><a th:href="@{/approved.csv}" href="#">Download approved (CSV)</a></header>
+<main>
+    <div class="msg error" role="alert" th:if="${error}" th:text="${error}">Error message</div>
+    <div class="card">
+        <h1>Upload an invoice</h1>
+        <form method="post" enctype="multipart/form-data" th:action="@{/invoices}" onsubmit="go.disabled=true;go.textContent='Reading the invoice...'">
+            <label for="file">PDF, PNG or JPG, up to 10 MB</label>
+            <input type="file" id="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required>
+            <div class="actions"><button name="go">Upload and read</button></div>
+        </form>
+        <p class="muted">This is a demo. Use fake invoices only, because files are sent to Google's Gemini AI.</p>
+    </div>
+    <div class="card">
+        <h2>Invoices</h2>
+        <p th:if="${#lists.isEmpty(rows)}">No invoices yet. Upload one to start.</p>
+        <div class="scroll" th:unless="${#lists.isEmpty(rows)}">
+        <table>
+            <thead><tr><th>#</th><th>Vendor</th><th>Invoice number</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${rows}" th:with="inv=${row.invoice()}">
+                <td th:text="${inv.id}">1</td>
+                <td th:text="${inv.vendorName} ?: 'Not found'">Sri Lakshmi Traders</td>
+                <td th:text="${inv.invoiceNumber} ?: 'Not found'">SLT-0142</td>
+                <td th:text="${inv.invoiceDate}">2026-11-20</td>
+                <td th:text="|${inv.currency ?: ''} ${inv.total ?: 'Not found'}|">INR 11800.00</td>
+                <td>
+                    <span th:if="${inv.pending}" class="tag" th:classappend="${row.status().name()}" th:text="${row.status().label}">Needs a look</span>
+                    <span th:unless="${inv.pending}" class="tag" th:classappend="${inv.decision.name()}" th:text="${inv.decision.name() == 'APPROVED' ? 'Approved' : 'Rejected'}"></span>
+                </td>
+                <td><a th:href="@{/invoices/{id}(id=${inv.id})}" href="#" th:text="${inv.pending ? 'Review' : 'View'}">Review</a></td>
+            </tr>
+            </tbody>
+        </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

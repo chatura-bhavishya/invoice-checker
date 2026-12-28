@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Review invoice</title>
+    <link rel="stylesheet" th:href="@{/style.css}" href="../static/style.css">
+</head>
+<body>
+<header><a class="name" th:href="@{/}" href="#">Invoice Checker</a><a th:href="@{/}" href="#">Back to all invoices</a></header>
+<main>
+    <div class="msg error" role="alert" th:if="${error}" th:text="${error}">Error message</div>
+    <div class="msg success" role="status" th:if="${success}" th:text="${success}">Saved</div>
+    <div class="split">
+        <div class="card doc">
+            <h2>Original</h2>
+            <iframe th:if="${isPdf}" title="Original invoice" th:src="@{/invoices/{id}/file(id=${invoice.id})}"></iframe>
+            <img th:unless="${isPdf}" alt="Original invoice" th:src="@{/invoices/{id}/file(id=${invoice.id})}">
+            <p><a target="_blank" th:href="@{/invoices/{id}/file(id=${invoice.id})}" href="#">Open in a new tab</a></p>
+        </div>
+        <div>
+            <div class="card" th:if="${invoice.pending}">
+                <h2>Checks <span class="tag" th:classappend="${assessment.status().name()}" th:text="${assessment.status().label}">Needs a look</span></h2>
+                <ul class="checks">
+                    <li class="bad" th:each="d : ${assessment.duplicates()}">✖ <span th:text="${d.reason()}">Same vendor and invoice number</span>:
+                        <a th:href="@{/invoices/{id}(id=${d.other().id})}" href="#" th:text="|invoice #${d.other().id}|">invoice #1</a></li>
+                    <li class="bad" th:each="c : ${assessment.checks()}" th:unless="${c.passed()}" th:text="|✖ ${c.message()}|">✖ The total is wrong</li>
+                    <li class="good" th:each="c : ${assessment.checks()}" th:if="${c.passed()}" th:text="|✔ ${c.message()}|">✔ The dates make sense</li>
+                </ul>
+                <p class="muted">"Checks passed" means the numbers agree with each other. Compare them with the original before approving.</p>
+            </div>
+            <form class="card" method="post" id="fields" th:object="${form}" th:action="@{/invoices/{id}/save(id=${invoice.id})}">
+                <h2>Extracted fields</h2>
+                <input type="hidden" name="version" th:value="*{version}">
+                <fieldset style="border:0;padding:0;margin:0;min-width:0" th:disabled="${!invoice.pending}">
+                <div class="fields">
+                    <label>Vendor <input name="vendorName" maxlength="200" th:value="*{vendorName}"></label>
+                    <label>Invoice number <input name="invoiceNumber" maxlength="100" th:value="*{invoiceNumber}"></label>
+                    <label>Invoice date <input type="date" name="invoiceDate" th:value="*{invoiceDate}"></label>
+                    <label>Due date <input type="date" name="dueDate" th:value="*{dueDate}"></label>
+                    <label>Currency <input name="currency" maxlength="10" th:value="*{currency}"></label>
+                </div>
+                <div class="scroll"><table>
+                    <thead><tr><th>Description</th><th>Quantity</th><th>Price</th><th>Amount</th></tr></thead>
+                    <tbody>
+                    <tr th:each="line, i : *{lines}">
+                        <td><input maxlength="1000" aria-label="Description" th:name="|lines[${i.index}].description|" th:value="${line.description}"></td>
+                        <td><input inputmode="decimal" aria-label="Quantity" th:name="|lines[${i.index}].quantity|" th:value="${line.quantity}"></td>
+                        <td><input inputmode="decimal" aria-label="Price" th:name="|lines[${i.index}].unitPrice|" th:value="${line.unitPrice}"></td>
+                        <td><input inputmode="decimal" aria-label="Amount" th:name="|lines[${i.index}].amount|" th:value="${line.amount}"></td>
+                    </tr>
+                    </tbody>
+                </table></div>
+                <div class="fields" style="margin-top:14px">
+                    <label>Subtotal <input inputmode="decimal" name="subtotal" th:value="*{subtotal}"></label>
+                    <label>Tax <input inputmode="decimal" name="tax" th:value="*{tax}"></label>
+                    <label>Total <input inputmode="decimal" name="total" th:value="*{total}"></label>
+                </div>
+                <button th:if="${invoice.pending}">Save corrections and check again</button>
+                </fieldset>
+            </form>
+            <form class="card" method="post" th:if="${invoice.pending}" th:action="@{/invoices/{id}/approve(id=${invoice.id})}">
+                <h2>Your decision</h2>
+                <input type="hidden" name="version" th:value="${form.version}">
+                <label>Your name <input name="clerk" maxlength="100" required></label>
+                <label style="margin-top:10px">Note (needed if there are warnings, or to reject)
+                    <textarea name="note" rows="2" maxlength="1000"></textarea></label>
+                <p class="muted" id="unsaved" hidden>You have unsaved corrections. Save them first, so the checks run again.</p>
+                <div class="actions">
+                    <button class="ok decide">Approve</button>
+                    <button class="no decide" th:formaction="@{/invoices/{id}/reject(id=${invoice.id})}">Reject</button>
+                </div>
+            </form>
+            <div class="card" th:unless="${invoice.pending}">
+                <h2>Decision <span class="tag" th:classappend="${invoice.decision.name()}" th:text="${invoice.decision.name() == 'APPROVED' ? 'Approved' : 'Rejected'}">Approved</span></h2>
+                <p>By <b th:text="${invoice.decidedBy}">Asha</b> on <span th:text="${#temporals.format(invoice.decidedAt, 'dd MMM yyyy, HH:mm')}">date</span></p>
+                <p th:if="${invoice.decisionNote}" th:text="|Note: ${invoice.decisionNote}|"></p>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    // Approval always uses the saved values, so block it while there are unsaved edits.
+    document.getElementById('fields').addEventListener('input', () => {
+        document.querySelectorAll('.decide').forEach(b => b.disabled = true);
+        const hint = document.getElementById('unsaved');
+        if (hint) hint.hidden = false;
+    });
+</script>
+</body>
+</html>
