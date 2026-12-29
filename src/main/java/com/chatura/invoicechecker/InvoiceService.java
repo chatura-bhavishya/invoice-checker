@@ -18,6 +18,7 @@ import com.chatura.invoicechecker.checks.Assessment;
 import com.chatura.invoicechecker.checks.DuplicateMatch;
 import com.chatura.invoicechecker.checks.DuplicateService;
 import com.chatura.invoicechecker.checks.Money;
+import com.chatura.invoicechecker.checks.PhotoQuality;
 import com.chatura.invoicechecker.checks.Status;
 import com.chatura.invoicechecker.checks.ValidationService;
 import com.chatura.invoicechecker.extraction.ExtractedInvoice;
@@ -67,6 +68,9 @@ public class InvoiceService {
         } catch (ExtractionException e) {
             // Still save it, so the clerk can type the fields and nothing gets lost.
             invoice.addReadingProblem(e.getMessage());
+        }
+        if (!contentType.equals("application/pdf") && PhotoQuality.isBlurry(bytes)) {
+            invoice.addReadingProblem("This photo looks blurry, so some values may be wrong. Upload a clearer photo, or compare every field with the original");
         }
         invoice.setFileId(files.save(new StoredFile(contentType, bytes)).getId());
         return invoices.save(invoice).getId();
