@@ -25,6 +25,8 @@ import com.chatura.invoicechecker.checks.Money;
 import com.chatura.invoicechecker.model.Invoice;
 import com.chatura.invoicechecker.model.StoredFile;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 /** Connects web pages to InvoiceService. It holds no business rules. */
 @Controller
 public class InvoiceController {
@@ -36,7 +38,8 @@ public class InvoiceController {
     }
 
     @GetMapping("/")
-    public String list(Model model) {
+    public String list(Model model, HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
         model.addAttribute("rows", service.list());
         return "list";
     }
