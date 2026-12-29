@@ -6,7 +6,7 @@
     <link rel="stylesheet" th:href="@{/style.css}" href="../static/style.css">
 </head>
 <body>
-<header><a class="name" th:href="@{/}" href="#">Invoice Checker</a><a th:href="@{/}" href="#">Back to all invoices</a></header>
+<header><a class="name" th:href="@{/}" href="#">Invoice Checker</a><a th:href="@{/}" href="#">🏠 Home</a></header>
 <main>
     <div class="msg error" role="alert" th:if="${error}" th:text="${error}">Error message</div>
     <div class="msg success" role="status" th:if="${success}" th:text="${success}">Saved</div>
