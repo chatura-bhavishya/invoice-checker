@@ -84,6 +84,8 @@ class ValidationServiceTest {
         assertEquals(2, problems(i).size()); // in the future, and after the due date
         i = goodInvoice();
         i.setInvoiceDateText("03/04/2026");
+        assertEquals(0, problems(i).size()); // INR: read as day/month
+        i.setCurrency("USD");
         assertEquals(1, problems(i).size());
     }
 

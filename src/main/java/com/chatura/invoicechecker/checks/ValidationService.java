@@ -123,7 +123,7 @@ public class ValidationService {
         if (invoice.getDueDate() != null && invoice.getDueDate().isBefore(date)) {
             checks.add(Check.problem("The due date is before the invoice date"));
         }
-        if (isUnclearDate(invoice.getInvoiceDateText())) {
+        if (!"INR".equals(invoice.getCurrency()) && isUnclearDate(invoice.getInvoiceDateText())){ 
             checks.add(Check.problem("The date is printed as " + invoice.getInvoiceDateText()
                     + ". It was read as day/month, but it could be month/day"));
         }

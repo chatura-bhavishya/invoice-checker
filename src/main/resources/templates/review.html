@@ -35,7 +35,10 @@
                 <div class="fields">
                     <label>Vendor <input name="vendorName" maxlength="200" th:value="*{vendorName}"></label>
                     <label>Invoice number <input name="invoiceNumber" maxlength="100" th:value="*{invoiceNumber}"></label>
-                    <label>Invoice date <input type="date" name="invoiceDate" th:value="*{invoiceDate}"></label>
+                    <label>Invoice date <input type="date" name="invoiceDate" th:value="*{invoiceDate}">
+                        <span class="muted" th:if="${invoice.invoiceDate}"
+                        th:text="|${#temporals.format(invoice.invoiceDate, 'd MMMM yyyy')} (printed as ${invoice.invoiceDateText ?: 'unknown'})|"></span>
+                    </label>                    
                     <label>Due date <input type="date" name="dueDate" th:value="*{dueDate}"></label>
                     <label>Currency <input name="currency" maxlength="10" th:value="*{currency}"></label>
                 </div>
