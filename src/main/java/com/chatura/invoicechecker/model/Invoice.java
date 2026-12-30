@@ -94,6 +94,10 @@ public class Invoice {
         readingProblems = all.length() > 4000 ? all.substring(0, 4000) : all;
     }
 
+    public void clearReadingProblems(){ 
+        readingProblems = "";
+    }
+
     public void decide(Decision decision, String by, String note, LocalDateTime at) {
         this.decision = decision;
         this.decidedBy = by;

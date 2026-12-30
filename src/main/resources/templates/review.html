@@ -26,6 +26,12 @@
                     <li class="bad" th:each="c : ${assessment.checks()}" th:unless="${c.passed()}" th:text="|✖ ${c.message()}|">✖ The total is wrong</li>
                     <li class="good" th:each="c : ${assessment.checks()}" th:if="${c.passed()}" th:text="|✔ ${c.message()}|">✔ The dates make sense</li>
                 </ul>
+                <form method="post" th:if="${invoice.documentCount == null}" th:action="@{/invoices/{id}/read-again(id=${invoice.id})}"
+                onsubmit="again.disabled=true;again.textContent='Reading the invoice...'">
+                    <input type="hidden" name="version" th:value="${form.version}">
+                    <button name="again">Read again with AI</button>
+                    <p class="muted">This replaces anything typed by hand.</p>
+                </form>
                 <p class="muted">"Checks passed" means the numbers agree with each other. Compare them with the original before approving.</p>
             </div>
             <form class="card" method="post" id="fields" th:object="${form}" th:action="@{/invoices/{id}/save(id=${invoice.id})}">

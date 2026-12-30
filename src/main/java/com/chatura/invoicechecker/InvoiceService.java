@@ -62,7 +62,7 @@ public class InvoiceService {
         invoice.setFileHash(sha256(bytes));
         invoice.setUploadedAt(LocalDateTime.now(clock));
         for (Invoice old : invoices.findByFileHashOrderByIdAsc(invoice.getFileHash())) {
-            if (old.getDecision() != Decision.REJECTED && old.getDocumentCount() != null) {
+            if (old.getDecision() != Decision.REJECTED) {
                 throw new UserMessageException("This exact file is already uploaded as invoice #" + old.getId());
             }
         }
@@ -79,6 +79,26 @@ public class InvoiceService {
         }
         invoice.setFileId(files.save(new StoredFile(contentType, bytes)).getId());
         return invoices.save(invoice).getId();
+    }
+
+    public void readAgain(Long id, long version) {
+        Invoice invoice = getPending(id, version);
+        if (invoice.getDocumentCount() != null) throw new UserMessageException("The AI has already read this invoice");
+        StoredFile file = getFile(id);
+        try {
+            String answer = extraction.read(file.getBytes(), file.getContentType());
+            ExtractedInvoice read = extraction.parse(answer);
+            invoice.clearReadingProblems();
+            invoice.getLines().clear();
+            invoice.setAiAnswer(answer);
+            fill(invoice, read);
+        } catch (ExtractionException e) {
+            throw new UserMessageException("Still not read. " + e.getMessage());
+        }
+        if (!file.getContentType().equals("application/pdf") && PhotoQuality.isBlurry(file.getBytes())) {
+            invoice.addReadingProblem("This photo looks blurry, so some values may be wrong. Upload a clearer photo, or compare every field with the original");
+        }
+        invoices.save(invoice);
     }
 
     @Transactional(readOnly = true)

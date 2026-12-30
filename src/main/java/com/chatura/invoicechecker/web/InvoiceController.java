@@ -78,6 +78,11 @@ public class InvoiceController {
                 .body(file.getBytes());
     }
 
+    @PostMapping("/invoices/{id}/read-again")
+    public String readAgain(@PathVariable("id") Long id, @RequestParam("version") long version, RedirectAttributes flash) {
+        return run(id, flash, null, () -> service.readAgain(id, version));
+    }
+
     @PostMapping("/invoices/{id}/save")
     public String save(@PathVariable("id") Long id, @ModelAttribute("form") InvoiceForm form, RedirectAttributes flash) {
         return run(id, flash, "Saved. The checks were run again", () -> service.saveCorrections(id, form));
