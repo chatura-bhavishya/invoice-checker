@@ -16,6 +16,8 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
 
     List<Invoice> findByDecisionOrderByIdAsc(Decision decision);
 
+    List<Invoice> findByFileHashOrderByIdAsc(String fileHash);
+
     @Query("select i from Invoice i where i.id <> :ownId and i.decision <> :ignored and ("
             + "i.fileHash = :fileHash or i.numberKey = :numberKey "
             + "or (i.vendorKey = :vendorKey and i.total = :total)) order by i.id")

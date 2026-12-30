@@ -61,6 +61,11 @@ public class InvoiceService {
         invoice.setFileName(shorten(fileName, 200));
         invoice.setFileHash(sha256(bytes));
         invoice.setUploadedAt(LocalDateTime.now(clock));
+        for (Invoice old : invoices.findByFileHashOrderByIdAsc(invoice.getFileHash())) {
+            if (old.getDecision() != Decision.REJECTED && old.getDocumentCount() != null) {
+                throw new UserMessageException("This exact file is already uploaded as invoice #" + old.getId());
+            }
+        }
         try {
             String answer = extraction.read(bytes, contentType);
             invoice.setAiAnswer(answer);
